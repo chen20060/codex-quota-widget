@@ -51,6 +51,31 @@ for ($index = 1; $index -le 1000; $index++) {
 Assert-True ($largestStep -le 3) "Color transition should be seamless; largest channel step was $largestStep"
 Assert-True ($distinctColors.Count -gt 300) "Gradient should contain hundreds of distinct colors; got $($distinctColors.Count)"
 
+$planTypes = @(
+    'free', 'go', 'plus', 'prolite', 'pro', 'team',
+    'self_serve_business_prolite', 'self_serve_business_usage_based', 'business',
+    'ent26', 'enterprise_cbp_automation', 'enterprise_cbp_usage_based', 'enterprise', 'edu'
+)
+$planColors = New-Object 'System.Collections.Generic.HashSet[string]'
+foreach ($planType in $planTypes) {
+    $plan = Get-PlanPresentation -PlanType $planType
+    Assert-True ($plan.PlanType -eq $planType) "Plan type should be normalized for $planType"
+    Assert-True ($plan.Label.Length -gt 0) "Plan label should exist for $planType"
+    Assert-True ($plan.ColorHex -match '^#[0-9A-F]{6}$') "Plan color should be 8-bit RGB for $planType"
+    [void]$planColors.Add($plan.ColorHex)
+}
+Assert-True ($planColors.Count -eq $planTypes.Count) 'Each known plan should have a distinct color'
+Assert-True ((Get-PlanPresentation -PlanType 'plus').Label -eq 'Plus') 'Plus label should be friendly'
+Assert-True ((Get-PlanPresentation -PlanType 'prolite').Label -eq 'Pro x5') 'Pro Lite should use the requested Pro x5 alias'
+Assert-True ((Get-PlanPresentation -PlanType 'pro').Label -eq 'Pro x20') 'Pro should use the requested Pro x20 alias'
+$unknownPlan = Get-PlanPresentation -PlanType 'future_plan'
+Assert-True ($unknownPlan.Label -eq 'Unknown') 'Unknown plans should use a safe label'
+Assert-True ($unknownPlan.ColorHex -eq '#64748B') 'Unknown plans should use a neutral color'
+
+$widgetXaml = [IO.File]::ReadAllText((Join-Path (Split-Path $PSScriptRoot -Parent) 'assets\widget.xaml'), [Text.Encoding]::UTF8)
+Assert-True ($widgetXaml -match 'x:Name="PlanBadge" Grid.Row="2"') 'Plan badge should sit below the weekly remaining row'
+Assert-True ($widgetXaml -match 'x:Name="PlanRow" Height="0"') 'Optional plan row should start collapsed'
+
 $fixture = @'
 {
   "rateLimits": {
@@ -61,6 +86,7 @@ $fixture = @'
   "rateLimitsByLimitId": {
     "codex": {
       "limitId": "codex",
+      "planType": "pro",
       "primary": { "usedPercent": 80, "windowDurationMins": 10080, "resetsAt": 1787196539 },
       "secondary": null
     }
@@ -68,11 +94,13 @@ $fixture = @'
 }
 '@ | ConvertFrom-Json
 
-$snapshot = ConvertTo-QuotaSnapshot -RateLimitResponse $fixture
+$snapshot = ConvertTo-QuotaSnapshot -RateLimitResponse $fixture -FallbackPlanType 'plus'
 Assert-True ([Math]::Abs($snapshot.RemainingPercent - 20.0) -lt 0.0001) 'Prefer codex bucket from rateLimitsByLimitId'
 Assert-True ($snapshot.WindowName -eq 'primary') 'Select weekly primary window'
 Assert-True ($snapshot.WindowDurationMins -eq 10080.0) 'Weekly duration should be seven days'
 Assert-True ($null -ne $snapshot.ResetsAt) 'Reset timestamp should be converted'
+Assert-True ($snapshot.PlanType -eq 'pro') 'Bucket plan should take priority over account fallback'
+Assert-True ($snapshot.PlanLabel -eq 'Pro x20') 'Snapshot should include the plan presentation'
 
 $fallback = [pscustomobject]@{
     rateLimits = [pscustomobject]@{
@@ -82,10 +110,11 @@ $fallback = [pscustomobject]@{
     }
     rateLimitsByLimitId = $null
 }
-$fallbackSnapshot = ConvertTo-QuotaSnapshot -RateLimitResponse $fallback
+$fallbackSnapshot = ConvertTo-QuotaSnapshot -RateLimitResponse $fallback -FallbackPlanType 'plus'
 Assert-True ([Math]::Abs($fallbackSnapshot.RemainingPercent - 74.75) -lt 0.0001) 'Fallback bucket should preserve fractional percent'
 Assert-True ($fallbackSnapshot.DisplayPercent -eq 75) 'Display percent should be rounded only for text'
 Assert-True ($fallbackSnapshot.WindowName -eq 'secondary') 'Select weekly secondary window'
+Assert-True ($fallbackSnapshot.PlanType -eq 'plus') 'Account plan should be used when the bucket omits plan type'
 
 $missingWindowFailed = $false
 try {

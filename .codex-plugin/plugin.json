@@ -1,7 +1,7 @@
 {
   "name": "codex-quota-widget",
-  "version": "0.1.0",
-  "description": "在 Windows 桌面实时显示当前 Codex 账号的主周额度。",
+  "version": "0.2.0",
+  "description": "在 Windows 桌面实时显示当前 Codex 账号的主周额度与可选套餐标签。",
   "author": {
     "name": "Local developer"
   },
@@ -16,8 +16,8 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "Codex 额度悬浮窗",
-    "shortDescription": "实时查看 Codex 主周额度",
-    "longDescription": "在 Windows 桌面显示当前 Codex ChatGPT 账号的主周额度、更新时间和重置时间，并根据剩余额度连续改变颜色。",
+    "shortDescription": "实时查看 Codex 主周额度与套餐",
+    "longDescription": "在 Windows 桌面显示当前 Codex ChatGPT 账号的主周额度、套餐、更新时间和重置时间；额度与套餐分别使用清晰的颜色标注。",
     "developerName": "Local developer",
     "category": "Productivity",
     "capabilities": [

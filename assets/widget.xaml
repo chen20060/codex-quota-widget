@@ -20,6 +20,7 @@
       <Grid.RowDefinitions>
         <RowDefinition Height="40"/>
         <RowDefinition Height="122"/>
+        <RowDefinition x:Name="PlanRow" Height="0"/>
         <RowDefinition Height="72"/>
         <RowDefinition Height="26"/>
       </Grid.RowDefinitions>
@@ -47,14 +48,23 @@
         </StackPanel>
       </Grid>
 
-      <Canvas x:Name="GaugeCanvas" Grid.Row="2" Width="230" Height="72" HorizontalAlignment="Center">
+      <Border x:Name="PlanBadge" Grid.Row="2" Visibility="Collapsed" Height="22" Padding="9,0"
+              HorizontalAlignment="Center" VerticalAlignment="Center" CornerRadius="11" Background="#1F64748B">
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <Ellipse x:Name="PlanAccentDot" Width="5" Height="5" Fill="#64748B" Margin="0,0,6,0"/>
+          <TextBlock x:Name="PlanText" Text="Unknown" Foreground="#94A3B8" FontSize="11" FontWeight="Medium"
+                     MaxWidth="110" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+        </StackPanel>
+      </Border>
+
+      <Canvas x:Name="GaugeCanvas" Grid.Row="3" Width="230" Height="72" HorizontalAlignment="Center">
         <Path x:Name="GaugeTrack" Stroke="#475569" StrokeThickness="6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Opacity="0.72"/>
         <Path x:Name="GaugeProgress" Stroke="#22D3EE" StrokeThickness="6" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
         <Ellipse x:Name="GaugeStartDot" Width="11" Height="11" Fill="#22D3EE"/>
         <Ellipse x:Name="GaugeEndDot" Width="11" Height="11" Fill="#22D3EE"/>
       </Canvas>
 
-      <TextBlock x:Name="ResetText" Grid.Row="3" Text="--" Foreground="#CBD5E1" FontSize="17" FontWeight="Medium" HorizontalAlignment="Center" VerticalAlignment="Bottom"/>
+      <TextBlock x:Name="ResetText" Grid.Row="4" Text="--" Foreground="#CBD5E1" FontSize="17" FontWeight="Medium" HorizontalAlignment="Center" VerticalAlignment="Bottom"/>
     </Grid>
   </Border>
 </Window>

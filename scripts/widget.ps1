@@ -1,6 +1,8 @@
 [CmdletBinding()]
 param(
     [Nullable[double]]$PreviewPercent,
+    [string]$PreviewPlanType = 'plus',
+    [switch]$PreviewHidePlan,
     [string]$CapturePath,
     [switch]$ExitAfterCapture,
     [switch]$PreviewOffline
@@ -72,6 +74,8 @@ $script:NextReconnectAt = [DateTime]::UtcNow
 $script:ReconnectAttempt = 0
 $script:LastSnapshot = $null
 $script:LastFailure = $null
+$script:AccountPlanType = 'unknown'
+$script:ShowPlan = $true
 
 $script:DataDirectory = Get-WidgetDataDirectory
 [IO.Directory]::CreateDirectory($script:DataDirectory) | Out-Null
@@ -92,6 +96,10 @@ $script:Window = [Windows.Markup.XamlReader]::Load($xmlReader)
 
 $script:StatusDot = $script:Window.FindName('StatusDot')
 $script:UpdatedText = $script:Window.FindName('UpdatedText')
+$script:PlanBadge = $script:Window.FindName('PlanBadge')
+$script:PlanText = $script:Window.FindName('PlanText')
+$script:PlanAccentDot = $script:Window.FindName('PlanAccentDot')
+$script:PlanRow = $script:Window.FindName('PlanRow')
 $script:PercentText = $script:Window.FindName('PercentText')
 $script:PercentSymbol = $script:Window.FindName('PercentSymbol')
 $script:RemainingLabel = $script:Window.FindName('RemainingLabel')
@@ -187,6 +195,31 @@ function Update-TrayText {
     $script:NotifyIcon.Text = $Text
 }
 
+function Update-PlanBadge {
+    param([Parameter(Mandatory = $false)][string]$PlanType)
+
+    if (-not $script:ShowPlan) {
+        $script:PlanBadge.Visibility = [Windows.Visibility]::Collapsed
+        $script:PlanRow.Height = New-Object Windows.GridLength(0.0)
+        $script:Window.Height = 332.0
+        return
+    }
+
+    $plan = Get-PlanPresentation -PlanType $PlanType
+    $colorBrush = Get-MediaBrush -Hex $plan.ColorHex
+    $backgroundBrush = Get-MediaBrush -Hex ('#33' + $plan.ColorHex.Substring(1))
+    $script:PlanText.Text = $plan.Label
+    $script:PlanText.Foreground = $colorBrush
+    $script:PlanAccentDot.Fill = $colorBrush
+    $script:PlanBadge.Background = $backgroundBrush
+    $script:PlanBadge.ToolTip = $plan.PlanType
+    $script:PlanRow.Height = New-Object Windows.GridLength(28.0)
+    $script:Window.Height = 360.0
+    $maximumTop = [Windows.SystemParameters]::VirtualScreenTop + [Windows.SystemParameters]::VirtualScreenHeight - $script:Window.Height
+    if ($script:Window.Top -gt $maximumTop) { $script:Window.Top = $maximumTop }
+    $script:PlanBadge.Visibility = [Windows.Visibility]::Visible
+}
+
 function Show-QuotaSnapshot {
     param([Parameter(Mandatory = $true)]$Snapshot)
 
@@ -198,6 +231,7 @@ function Show-QuotaSnapshot {
     $script:PercentSymbol.Text = '%'
     $script:PercentSymbol.Foreground = $accentBrush
     $script:StatusDot.Fill = $accentBrush
+    Update-PlanBadge -PlanType $Snapshot.PlanType
     $script:UpdatedText.Text = $script:Strings.updatedFormat -f $Snapshot.UpdatedAt.ToString('HH:mm')
     $script:RemainingLabel.Text = $script:Strings.weeklyRemaining
     $script:StatusMessageText.Text = ''
@@ -268,6 +302,7 @@ function Restore-WindowSettings {
     if (Test-ObjectProperty -InputObject $settings -Name 'Left') { $left = [double]$settings.Left }
     if (Test-ObjectProperty -InputObject $settings -Name 'Top') { $top = [double]$settings.Top }
     if (Test-ObjectProperty -InputObject $settings -Name 'Topmost') { $script:Window.Topmost = [bool]$settings.Topmost }
+    if (Test-ObjectProperty -InputObject $settings -Name 'ShowPlan') { $script:ShowPlan = [bool]$settings.ShowPlan }
 
     $minimumLeft = [Windows.SystemParameters]::VirtualScreenLeft
     $minimumTop = [Windows.SystemParameters]::VirtualScreenTop
@@ -283,6 +318,7 @@ function Save-WindowSettings {
             Left = [Math]::Round($script:Window.Left, 2)
             Top = [Math]::Round($script:Window.Top, 2)
             Topmost = [bool]$script:Window.Topmost
+            ShowPlan = [bool]$script:ShowPlan
         }
         $json = $settings | ConvertTo-Json -Compress
         [IO.File]::WriteAllText($script:SettingsPath, $json, (New-Object Text.UTF8Encoding($false)))
@@ -321,6 +357,9 @@ $script:NotifyIcon.Visible = $true
 $trayMenu = New-Object Windows.Forms.ContextMenuStrip
 $showMenuItem = $trayMenu.Items.Add($script:Strings.show)
 $refreshMenuItem = $trayMenu.Items.Add($script:Strings.refresh)
+$showPlanMenuItem = $trayMenu.Items.Add($script:Strings.showPlan)
+$showPlanMenuItem.CheckOnClick = $true
+$showPlanMenuItem.Checked = $script:ShowPlan
 $topmostMenuItem = $trayMenu.Items.Add($script:Strings.topmost)
 $topmostMenuItem.CheckOnClick = $true
 $topmostMenuItem.Checked = $script:Window.Topmost
@@ -338,6 +377,12 @@ function Show-WidgetWindow {
 
 $showMenuItem.add_Click({ Show-WidgetWindow })
 $script:NotifyIcon.add_DoubleClick({ Show-WidgetWindow })
+$showPlanMenuItem.add_Click({
+    $script:ShowPlan = $showPlanMenuItem.Checked
+    $planType = if ($null -ne $script:LastSnapshot) { $script:LastSnapshot.PlanType } else { $script:AccountPlanType }
+    Update-PlanBadge -PlanType $planType
+    Save-WindowSettings
+})
 $topmostMenuItem.add_Click({
     $script:Window.Topmost = $topmostMenuItem.Checked
     Save-WindowSettings
@@ -435,7 +480,7 @@ function Start-AppServer {
             clientInfo = [ordered]@{
                 name = 'codex-quota-widget'
                 title = 'Codex Quota Widget'
-                version = '0.1.0'
+                version = '0.2.0'
             }
             capabilities = [ordered]@{
                 experimentalApi = $false
@@ -490,6 +535,8 @@ function Handle-AppServerResponse {
             switch ([string]$account.type) {
                 'chatgpt' {
                     $script:ChatGptAccount = $true
+                    $script:AccountPlanType = if (Test-ObjectProperty -InputObject $account -Name 'planType') { [string]$account.planType } else { 'unknown' }
+                    Update-PlanBadge -PlanType $script:AccountPlanType
                     Request-RateLimits
                 }
                 'apiKey' { Schedule-Reconnect -FailureCode 'API_KEY_UNSUPPORTED' }
@@ -499,7 +546,7 @@ function Handle-AppServerResponse {
         'rateLimits' {
             $script:RateRequestPending = $false
             try {
-                $snapshot = ConvertTo-QuotaSnapshot -RateLimitResponse $Message.result
+                $snapshot = ConvertTo-QuotaSnapshot -RateLimitResponse $Message.result -FallbackPlanType $script:AccountPlanType
                 Show-QuotaSnapshot -Snapshot $snapshot
                 $script:ReconnectAttempt = 0
                 $script:NextRefreshAt = [DateTime]::UtcNow.AddSeconds(60)
@@ -621,7 +668,7 @@ $script:ControlTimer.add_Tick({
 $script:Window.add_Closing({
     if ($script:IsShuttingDown) { return }
     $script:IsShuttingDown = $true
-    Save-WindowSettings
+    if ($null -eq $PreviewPercent) { Save-WindowSettings }
     try { $script:LineTimer.Stop() } catch {}
     try { $script:ControlTimer.Stop() } catch {}
     Stop-AppServer
@@ -634,7 +681,7 @@ $script:Window.add_Closing({
 $runningState = [ordered]@{
     processId = $PID
     startedAt = [DateTime]::UtcNow.ToString('o')
-    version = '0.1.0'
+    version = '0.2.0'
 }
 [IO.File]::WriteAllText($script:RunningPath, ($runningState | ConvertTo-Json -Compress), [Text.Encoding]::ASCII)
 
@@ -646,6 +693,8 @@ $script:ControlTimer.Start()
 
 if ($null -ne $PreviewPercent) {
     $remaining = Limit-Number -Value ([double]$PreviewPercent) -Minimum 0.0 -Maximum 100.0
+    $previewPlan = Get-PlanPresentation -PlanType $PreviewPlanType
+    if ($PreviewHidePlan) { $script:ShowPlan = $false }
     $previewSnapshot = [pscustomobject]@{
         RemainingPercent = $remaining
         DisplayPercent = [int][Math]::Round($remaining, 0, [MidpointRounding]::AwayFromZero)
@@ -654,6 +703,9 @@ if ($null -ne $PreviewPercent) {
         AccentHex = Get-QuotaColorHex -RemainingPercent $remaining
         WindowName = 'preview'
         WindowDurationMins = 10080.0
+        PlanType = $previewPlan.PlanType
+        PlanLabel = $previewPlan.Label
+        PlanColorHex = $previewPlan.ColorHex
         UpdatedAt = [DateTime]::Now
     }
     Show-QuotaSnapshot -Snapshot $previewSnapshot

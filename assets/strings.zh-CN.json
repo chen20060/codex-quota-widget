@@ -16,6 +16,7 @@
   "trayTitle": "Codex 额度悬浮窗",
   "show": "显示悬浮窗",
   "refresh": "立即刷新",
+  "showPlan": "显示套餐标签",
   "topmost": "窗口置顶",
   "exit": "退出",
   "weekdays": ["周日", "周一", "周二", "周三", "周四", "周五", "周六"]

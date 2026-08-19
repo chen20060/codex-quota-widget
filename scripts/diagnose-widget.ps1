@@ -39,6 +39,8 @@ if (-not $SkipAccountCheck -and $null -ne $result.CodexCli) {
         $result.AccountProbe = 'ok'
         $result.RemainingPercent = $probe.RemainingPercent
         $result.ResetsAt = $probe.ResetsAt
+        $result.PlanType = $probe.PlanType
+        $result.PlanLabel = $probe.PlanLabel
     } catch {
         $result.AccountProbe = 'failed'
         $result.AccountError = $_.Exception.Message

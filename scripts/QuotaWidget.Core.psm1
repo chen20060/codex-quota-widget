@@ -72,6 +72,29 @@ function Get-QuotaColorHex {
     return Convert-HslToRgbHex -Hue $hue -Saturation $saturation -Lightness $lightness
 }
 
+function Get-PlanPresentation {
+    param([Parameter(Mandatory = $false)][string]$PlanType)
+
+    $normalized = if ([string]::IsNullOrWhiteSpace($PlanType)) { 'unknown' } else { $PlanType.Trim().ToLowerInvariant() }
+    switch ($normalized) {
+        'free' { return [pscustomobject]@{ PlanType = $normalized; Label = 'Free'; ColorHex = '#94A3B8' } }
+        'go' { return [pscustomobject]@{ PlanType = $normalized; Label = 'Go'; ColorHex = '#38BDF8' } }
+        'plus' { return [pscustomobject]@{ PlanType = $normalized; Label = 'Plus'; ColorHex = '#A855F7' } }
+        'prolite' { return [pscustomobject]@{ PlanType = $normalized; Label = 'Pro x5'; ColorHex = '#F97316' } }
+        'pro' { return [pscustomobject]@{ PlanType = $normalized; Label = 'Pro x20'; ColorHex = '#F59E0B' } }
+        'team' { return [pscustomobject]@{ PlanType = $normalized; Label = 'Team'; ColorHex = '#22C55E' } }
+        'self_serve_business_prolite' { return [pscustomobject]@{ PlanType = $normalized; Label = 'Business Lite'; ColorHex = '#2DD4BF' } }
+        'self_serve_business_usage_based' { return [pscustomobject]@{ PlanType = $normalized; Label = 'Business Usage'; ColorHex = '#14B8A6' } }
+        'business' { return [pscustomobject]@{ PlanType = $normalized; Label = 'Business'; ColorHex = '#06B6D4' } }
+        'ent26' { return [pscustomobject]@{ PlanType = $normalized; Label = 'Enterprise 26'; ColorHex = '#818CF8' } }
+        'enterprise_cbp_automation' { return [pscustomobject]@{ PlanType = $normalized; Label = 'Enterprise Auto'; ColorHex = '#6366F1' } }
+        'enterprise_cbp_usage_based' { return [pscustomobject]@{ PlanType = $normalized; Label = 'Enterprise Usage'; ColorHex = '#4F46E5' } }
+        'enterprise' { return [pscustomobject]@{ PlanType = $normalized; Label = 'Enterprise'; ColorHex = '#3B82F6' } }
+        'edu' { return [pscustomobject]@{ PlanType = $normalized; Label = 'Edu'; ColorHex = '#EC4899' } }
+        default { return [pscustomobject]@{ PlanType = $normalized; Label = 'Unknown'; ColorHex = '#64748B' } }
+    }
+}
+
 function Get-ObjectPropertyValue {
     param(
         [Parameter(Mandatory = $false)]$InputObject,
@@ -133,7 +156,10 @@ function Get-CodexWeeklyWindow {
 }
 
 function ConvertTo-QuotaSnapshot {
-    param([Parameter(Mandatory = $true)]$RateLimitResponse)
+    param(
+        [Parameter(Mandatory = $true)]$RateLimitResponse,
+        [Parameter(Mandatory = $false)][string]$FallbackPlanType
+    )
 
     $selection = Get-CodexWeeklyWindow -RateLimitResponse $RateLimitResponse
     $usedPercentValue = Get-ObjectPropertyValue -InputObject $selection.Window -Name 'usedPercent'
@@ -149,6 +175,13 @@ function ConvertTo-QuotaSnapshot {
         $resetAt = [DateTimeOffset]::FromUnixTimeSeconds([long]$resetValue).LocalDateTime
     }
 
+    $bucketPlanType = [string](Get-ObjectPropertyValue -InputObject $selection.Bucket -Name 'planType')
+    $planType = $bucketPlanType
+    if ([string]::IsNullOrWhiteSpace($planType) -or $planType -eq 'unknown') {
+        $planType = $FallbackPlanType
+    }
+    $plan = Get-PlanPresentation -PlanType $planType
+
     return [pscustomobject]@{
         RemainingPercent = $remainingPercent
         DisplayPercent = [int][Math]::Round($remainingPercent, 0, [MidpointRounding]::AwayFromZero)
@@ -157,6 +190,9 @@ function ConvertTo-QuotaSnapshot {
         AccentHex = Get-QuotaColorHex -RemainingPercent $remainingPercent
         WindowName = $selection.WindowName
         WindowDurationMins = [double](Get-ObjectPropertyValue -InputObject $selection.Window -Name 'windowDurationMins')
+        PlanType = $plan.PlanType
+        PlanLabel = $plan.Label
+        PlanColorHex = $plan.ColorHex
         UpdatedAt = [DateTime]::Now
     }
 }
@@ -216,6 +252,7 @@ Export-ModuleMember -Function @(
     'Limit-Number',
     'Convert-HslToRgbHex',
     'Get-QuotaColorHex',
+    'Get-PlanPresentation',
     'Get-CodexWeeklyWindow',
     'ConvertTo-QuotaSnapshot',
     'Get-WidgetDataDirectory',

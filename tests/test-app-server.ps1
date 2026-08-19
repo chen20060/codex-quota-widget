@@ -82,7 +82,7 @@ try {
         method = 'initialize'
         id = 1
         params = [ordered]@{
-            clientInfo = [ordered]@{ name = 'codex-quota-widget-probe'; title = 'Codex Quota Widget Probe'; version = '0.1.0' }
+            clientInfo = [ordered]@{ name = 'codex-quota-widget-probe'; title = 'Codex Quota Widget Probe'; version = '0.2.0' }
             capabilities = [ordered]@{ experimentalApi = $false; requestAttestation = $false }
         }
     })
@@ -92,10 +92,11 @@ try {
     $accountResponse = Wait-Response -Process $process -Queue $queue -Id 2 -Deadline $deadline
     if ($null -eq $accountResponse.result.account) { throw 'NOT_LOGGED_IN' }
     if ($accountResponse.result.account.type -ne 'chatgpt') { throw 'CHATGPT_ACCOUNT_REQUIRED' }
+    $accountPlanType = [string]$accountResponse.result.account.planType
 
     Send-Message -Process $process -Payload ([ordered]@{ method = 'account/rateLimits/read'; id = 3 })
     $rateResponse = Wait-Response -Process $process -Queue $queue -Id 3 -Deadline $deadline
-    $snapshot = ConvertTo-QuotaSnapshot -RateLimitResponse $rateResponse.result
+    $snapshot = ConvertTo-QuotaSnapshot -RateLimitResponse $rateResponse.result -FallbackPlanType $accountPlanType
     $output = [pscustomobject]@{
         Status = 'passed'
         RemainingPercent = $snapshot.RemainingPercent
@@ -103,6 +104,9 @@ try {
         WindowDurationMins = $snapshot.WindowDurationMins
         ResetsAt = $snapshot.ResetsAt
         AccentHex = $snapshot.AccentHex
+        PlanType = $snapshot.PlanType
+        PlanLabel = $snapshot.PlanLabel
+        PlanColorHex = $snapshot.PlanColorHex
     }
     if ($AsObject) { return $output }
     $output | Format-List

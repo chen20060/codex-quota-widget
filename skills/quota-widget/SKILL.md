@@ -14,4 +14,4 @@ description: 管理 Windows 桌面上的 Codex 额度悬浮窗。用户要求打
 - 关闭窗口：`powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "${PLUGIN_ROOT}/scripts/stop-widget.ps1"`
 - 诊断：`powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "${PLUGIN_ROOT}/scripts/diagnose-widget.ps1"`
 
-启动和刷新操作是幂等的。诊断失败时，报告脚本输出并建议用户确认 Codex 已登录 ChatGPT；不要代替用户启动登录流程。
+启动和刷新操作是幂等的。套餐标签可以在托盘菜单中显示或隐藏，不会修改账号数据。诊断失败时，报告脚本输出并建议用户确认 Codex 已登录 ChatGPT；不要代替用户启动登录流程。
