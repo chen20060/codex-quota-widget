@@ -2,7 +2,8 @@
 
 这是一个 Windows 个人 Codex 插件。它通过 Codex App Server 的只读接口读取当前 ChatGPT 账号的主周额度，并在桌面显示为常驻悬浮窗。
 
-<img width="852" height="1074" alt="image" src="https://github.com/user-attachments/assets/d6df4ce8-bbda-472e-9da1-71e7cf4a4004" />
+<img width="480" height="540" alt="image" src="https://github.com/user-attachments/assets/fd93cb27-486d-4552-a6a8-17d83367112a" />
+
 
 ## 功能
 
