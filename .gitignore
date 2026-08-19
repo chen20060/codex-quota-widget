@@ -1,0 +1,13 @@
+# Operating system and editor files
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
+
+# Local runtime and test artifacts
+*.log
+*.tmp
+.env
+.env.*
+!.env.example

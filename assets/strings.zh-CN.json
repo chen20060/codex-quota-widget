@@ -1,0 +1,22 @@
+{
+  "title": "Codex",
+  "connecting": "正在连接",
+  "loading": "正在读取当前账号额度…",
+  "weeklyRemaining": "本周剩余",
+  "updatedFormat": "更新于 {0}",
+  "offlineFormat": "离线 · {0}",
+  "offline": "暂时离线",
+  "notLoggedIn": "请先登录 Codex",
+  "apiKeyUnsupported": "API Key 登录没有周额度",
+  "bedrockUnsupported": "当前登录方式没有周额度",
+  "weeklyWindowMissing": "未找到主周额度",
+  "cliMissing": "未找到 Codex CLI",
+  "readFailed": "额度读取失败",
+  "resetFormat": "{0} {1} 重置",
+  "trayTitle": "Codex 额度悬浮窗",
+  "show": "显示悬浮窗",
+  "refresh": "立即刷新",
+  "topmost": "窗口置顶",
+  "exit": "退出",
+  "weekdays": ["周日", "周一", "周二", "周三", "周四", "周五", "周六"]
+}

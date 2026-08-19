@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Codex quota gauge">
+  <defs>
+    <linearGradient id="accent" x1="42" y1="180" x2="214" y2="72" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#EF4444"/>
+      <stop offset="0.35" stop-color="#FACC15"/>
+      <stop offset="0.68" stop-color="#2DD4BF"/>
+      <stop offset="1" stop-color="#22D3EE"/>
+    </linearGradient>
+  </defs>
+  <rect x="14" y="14" width="228" height="228" rx="52" fill="#0F1B33"/>
+  <path d="M48 155 Q128 221 208 155" fill="none" stroke="#334155" stroke-width="14" stroke-linecap="round"/>
+  <path d="M48 155 Q128 221 177 177" fill="none" stroke="url(#accent)" stroke-width="14" stroke-linecap="round"/>
+  <circle cx="48" cy="155" r="10" fill="#EF4444"/>
+  <circle cx="177" cy="177" r="10" fill="#22D3EE"/>
+  <text x="128" y="126" fill="#F8FAFC" font-family="Segoe UI, sans-serif" font-size="72" font-weight="600" text-anchor="middle">%</text>
+</svg>

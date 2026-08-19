@@ -1,0 +1,60 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="320" Height="332"
+        WindowStyle="None" ResizeMode="NoResize"
+        AllowsTransparency="True" Background="Transparent"
+        ShowInTaskbar="False" ShowActivated="False"
+        Topmost="True" WindowStartupLocation="Manual"
+        FontFamily="Microsoft YaHei UI">
+  <Border x:Name="CardBorder"
+          Margin="10"
+          Padding="25,22,25,18"
+          CornerRadius="26"
+          Background="#F20F1B33"
+          BorderBrush="#553B4A68"
+          BorderThickness="1">
+    <Border.Effect>
+      <DropShadowEffect BlurRadius="24" ShadowDepth="7" Opacity="0.46" Color="#020617"/>
+    </Border.Effect>
+    <Grid>
+      <Grid.RowDefinitions>
+        <RowDefinition Height="40"/>
+        <RowDefinition Height="122"/>
+        <RowDefinition Height="72"/>
+        <RowDefinition Height="26"/>
+      </Grid.RowDefinitions>
+
+      <Grid Grid.Row="0">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+        <TextBlock Text="Codex" Foreground="#F8FAFC" FontSize="28" FontWeight="SemiBold" VerticalAlignment="Top"/>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top" Margin="0,7,0,0">
+          <Ellipse x:Name="StatusDot" Width="10" Height="10" Fill="#64748B" Margin="0,2,9,0"/>
+          <TextBlock x:Name="UpdatedText" Text="正在连接" Foreground="#CBD5E1" FontSize="13"/>
+        </StackPanel>
+      </Grid>
+
+      <Grid Grid.Row="1">
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+            <TextBlock x:Name="PercentText" Text="--" Foreground="#94A3B8" FontSize="82" FontWeight="Light" LineHeight="86"/>
+            <TextBlock x:Name="PercentSymbol" Text="" Foreground="#94A3B8" FontSize="34" FontWeight="Light" Margin="5,35,0,0"/>
+          </StackPanel>
+          <TextBlock x:Name="RemainingLabel" Text="本周剩余" Foreground="#F1F5F9" FontSize="22" HorizontalAlignment="Center" Margin="0,-3,0,0"/>
+          <TextBlock x:Name="StatusMessageText" Text="正在读取当前账号额度…" Foreground="#94A3B8" FontSize="11" HorizontalAlignment="Center" Margin="0,5,0,0"/>
+        </StackPanel>
+      </Grid>
+
+      <Canvas x:Name="GaugeCanvas" Grid.Row="2" Width="230" Height="72" HorizontalAlignment="Center">
+        <Path x:Name="GaugeTrack" Stroke="#475569" StrokeThickness="6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Opacity="0.72"/>
+        <Path x:Name="GaugeProgress" Stroke="#22D3EE" StrokeThickness="6" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+        <Ellipse x:Name="GaugeStartDot" Width="11" Height="11" Fill="#22D3EE"/>
+        <Ellipse x:Name="GaugeEndDot" Width="11" Height="11" Fill="#22D3EE"/>
+      </Canvas>
+
+      <TextBlock x:Name="ResetText" Grid.Row="3" Text="--" Foreground="#CBD5E1" FontSize="17" FontWeight="Medium" HorizontalAlignment="Center" VerticalAlignment="Bottom"/>
+    </Grid>
+  </Border>
+</Window>

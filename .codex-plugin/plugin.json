@@ -1,0 +1,36 @@
+{
+  "name": "codex-quota-widget",
+  "version": "0.1.0",
+  "description": "在 Windows 桌面实时显示当前 Codex 账号的主周额度。",
+  "author": {
+    "name": "Local developer"
+  },
+  "license": "MIT",
+  "keywords": [
+    "codex",
+    "quota",
+    "usage",
+    "widget",
+    "windows"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Codex 额度悬浮窗",
+    "shortDescription": "实时查看 Codex 主周额度",
+    "longDescription": "在 Windows 桌面显示当前 Codex ChatGPT 账号的主周额度、更新时间和重置时间，并根据剩余额度连续改变颜色。",
+    "developerName": "Local developer",
+    "category": "Productivity",
+    "capabilities": [
+      "Read",
+      "Interactive"
+    ],
+    "defaultPrompt": [
+      "打开 Codex 额度悬浮窗",
+      "立即刷新额度悬浮窗",
+      "诊断额度悬浮窗"
+    ],
+    "brandColor": "#22D3EE",
+    "composerIcon": "./assets/icon.svg",
+    "logo": "./assets/icon.svg"
+  }
+}

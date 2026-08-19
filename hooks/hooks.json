@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"${PLUGIN_ROOT}/scripts/start-widget.ps1\"",
+            "statusMessage": "正在启动 Codex 额度悬浮窗"
+          }
+        ]
+      }
+    ]
+  }
+}
